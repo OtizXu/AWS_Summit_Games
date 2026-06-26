@@ -1,0 +1,17 @@
+{
+  "name": "aws-summit-troubleshooting-game",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "AWS Summit Taipei - InfraOps/DCO server troubleshooting booth game (offline, local build)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "5.4.5",
+    "vite": "4.5.5",
+    "vite-plugin-singlefile": "0.13.5"
+  }
+}

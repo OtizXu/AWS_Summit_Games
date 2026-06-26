@@ -1,0 +1,9 @@
+node_modules/
+
+# Build output is ignored, except the single self-contained offline file
+# so it can be downloaded straight from GitHub and opened on the venue laptop.
+dist/*
+!dist/index.html
+
+*.log
+.DS_Store
