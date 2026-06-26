@@ -50,6 +50,11 @@ export function buildHeroServer(calibrate = false): HTMLElement | null {
   // Base (dim) layer + sizing.
   wrap.appendChild(el('img', { class: 'hero-server-img', src: SERVER_EXPLODED_URL, alt: 'Server exploded view', draggable: 'false' }));
 
+  // Airflow particles streaming through the duct (bottom-left → top-right).
+  // Skipped when the user prefers reduced motion.
+  const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) startDuctParticles(wrap);
+
   const tip = el('div', { class: 'hero-tip' });
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'hero-svg');
@@ -154,3 +159,109 @@ function attachHeroCalib(stage: HTMLElement): void {
     stage.querySelectorAll('.calib-dot').forEach((n) => n.remove());
   });
 }
+
+type Pt = [number, number];
+interface Particle { ax: number; ay: number; bx: number; by: number; cx: number; cy: number; t: number; sp: number; size: number; rot: number; rs: number; al: number }
+
+/** Airflow simulation: particles are born in the intake-source triangle, pass
+ *  through the chassis front face, then travel through the machine and exit —
+ *  mostly through the rear fans, some through the PSU. Tumbling squares, with a
+ *  glow at the intake. Self-stops once the canvas leaves the DOM. */
+function startDuctParticles(host: HTMLElement): void {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'hero-wind-canvas';
+  host.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+  // Regions (fractions of the image).
+  const SRC: Pt[] = [[0, 1.0], [0.007, 0.844], [0.137, 0.991]]; // wind source triangle
+  const INTAKE: Pt[] = [[0.063, 0.631], [0.063, 0.721], [0.306, 0.867], [0.303, 0.941]]; // chassis front
+  const PSU: Pt[] = [[0.55, 0.15], [0.633, 0.233], [0.632, 0.268], [0.547, 0.182]]; // some air exits
+  const FANS: Pt[] = [[0.761, 0.083], [0.758, 0.159], [0.928, 0.242], [0.929, 0.324]]; // main exit
+  const SEG = 0.32; // fraction of life spent reaching the intake
+
+  const triPoint = (t: Pt[]): Pt => {
+    let r1 = Math.random(), r2 = Math.random();
+    if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+    return [t[0][0] + r1 * (t[1][0] - t[0][0]) + r2 * (t[2][0] - t[0][0]),
+            t[0][1] + r1 * (t[1][1] - t[0][1]) + r2 * (t[2][1] - t[0][1])];
+  };
+  const quadPoint = (q: Pt[]): Pt => {
+    const a = Math.random(), b = Math.random();
+    const e0x = q[0][0] + (q[1][0] - q[0][0]) * a, e0y = q[0][1] + (q[1][1] - q[0][1]) * a;
+    const e1x = q[3][0] + (q[2][0] - q[3][0]) * a, e1y = q[3][1] + (q[2][1] - q[3][1]) * a;
+    return [e0x + (e1x - e0x) * b, e0y + (e1y - e0y) * b];
+  };
+
+  let w = 0, h = 0, seeded = false;
+  const ps: Particle[] = Array.from({ length: 90 }, () => ({ ax: 0, ay: 0, bx: 0, by: 0, cx: 0, cy: 0, t: 0, sp: 0, size: 0, rot: 0, rs: 0, al: 0 }));
+
+  const respawn = (p: Particle, seed = false): void => {
+    const a = triPoint(SRC); p.ax = a[0]; p.ay = a[1];
+    const b = quadPoint(INTAKE); p.bx = b[0]; p.by = b[1];
+    const c = quadPoint(Math.random() < 0.8 ? FANS : PSU); p.cx = c[0]; p.cy = c[1];
+    p.size = 2.4 + Math.random() * 3.8;
+    p.rot = Math.random() * Math.PI * 2;
+    p.rs = (Math.random() - 0.5) * 0.07;
+    p.sp = 0.004 + Math.random() * 0.008;
+    p.al = 0.35 + Math.random() * 0.5;
+    p.t = seed ? Math.random() : 0;
+  };
+
+  const resize = (): void => {
+    const r = host.getBoundingClientRect();
+    w = r.width; h = r.height;
+    if (!w || !h) return;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!seeded) { for (const p of ps) respawn(p, true); seeded = true; }
+  };
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+
+  const sm = (k: number): number => k * k * (3 - 2 * k);
+  const frame = (): void => {
+    if (!canvas.isConnected) { ro.disconnect(); return; }
+    if (!w || !h) { requestAnimationFrame(frame); return; }
+    ctx.clearRect(0, 0, w, h);
+
+    // intake glow (chassis front)
+    const pulse = 0.72 + 0.28 * Math.sin(Date.now() / 600);
+    const gx = 0.184 * w, gy = 0.79 * h, gr = 0.1 * w;
+    const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+    grad.addColorStop(0, `rgba(150,205,255,${0.26 * pulse})`);
+    grad.addColorStop(1, 'rgba(150,205,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+
+    for (const p of ps) {
+      p.t += p.sp;
+      if (p.t > 1) respawn(p);
+      let fx: number, fy: number;
+      if (p.t < SEG) {
+        const k = sm(p.t / SEG);
+        fx = p.ax + (p.bx - p.ax) * k; fy = p.ay + (p.by - p.ay) * k;
+      } else {
+        const k = sm((p.t - SEG) / (1 - SEG));
+        fx = p.bx + (p.cx - p.bx) * k; fy = p.by + (p.cy - p.by) * k;
+      }
+      const edge = Math.min(p.t, 1 - p.t);
+      const fade = Math.max(0, Math.min(1, edge / 0.1));
+      p.rot += p.rs;
+      ctx.save();
+      ctx.translate(fx * w, fy * h);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = `rgba(216,238,255,${p.al * fade})`;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+
