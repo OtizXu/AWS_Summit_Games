@@ -4,6 +4,7 @@ import { registerStrings } from './i18n';
 registerStrings({
   // ---- App / menu ----
   'app.title': { zh: 'AWS Summit 機房維修挑戰', en: 'AWS Summit Server Troubleshooting' },
+  'app.titleHero': { zh: 'AWS Summit\n機房維修挑戰', en: 'AWS Summit\nServer\nTroubleshooting' },
   'app.subtitle': { zh: 'InfraOps / DCO 攤位 — 動手修好故障主機', en: 'InfraOps / DCO Booth — Diagnose & Fix the Server' },
   'menu.pickDifficulty': { zh: '選擇難度', en: 'Select Difficulty' },
   'menu.leaderboard': { zh: '排行榜', en: 'Leaderboard' },

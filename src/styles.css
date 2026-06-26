@@ -40,6 +40,23 @@ html, body {
 }
 #app { min-height: 100%; overflow-x: hidden; }
 
+/* Cubic 11 — open-source TC pixel font (covers Latin + CJK); inlined offline */
+@font-face {
+  font-family: 'Cubic11';
+  src: url('./assets/fonts/Cubic_11.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+/* GNU Unifont — blocky bitmap font (full Unicode incl. CJK) */
+@font-face {
+  font-family: 'Unifont';
+  src: url('./assets/fonts/unifont_jp-17.0.04.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ===== Buttons (Cloudscape) ===== */
 button { font-family: inherit; cursor: pointer; }
 .btn {
@@ -376,7 +393,7 @@ button { font-family: inherit; cursor: pointer; }
   background: radial-gradient(circle, rgba(255,153,0,.22), transparent 70%);
 }
 .hero-eyebrow { color: var(--aws-orange); font-weight: 700; font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; }
-.hero-title { font-size: 34px; margin: 10px 0; font-weight: 800; line-height: 1.15; }
+.hero-title { font-size: clamp(40px, 6vw, 88px); margin: 10px 0; font-weight: 600; line-height: 1.16; font-family: 'Unifont', 'Cubic11', ui-monospace, "Cascadia Code", monospace; letter-spacing: .5px; white-space: pre-line; overflow-wrap: break-word; }
 .hero-tagline { color: #cfd6dd; font-size: 16px; max-width: 560px; line-height: 1.6; margin: 0; }
 .hero-actions { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
 .btn.lg { padding: 12px 26px; font-size: 16px; }
@@ -550,6 +567,12 @@ body {
 .hero-art-icon { animation: float 4s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-12px); } }
 .stat-value { text-shadow: 0 0 18px rgba(255,153,0,.35); }
+
+/* terminal typing caret on the hero title (kept opaque over the gradient) */
+.type-caret {
+  -webkit-text-fill-color: var(--aws-orange); color: var(--aws-orange);
+  margin-left: 3px; font-weight: 400; animation: blink 1s step-end infinite;
+}
 .btn.lg.primary { animation: ctaPulse 2.4s ease-in-out infinite; }
 @keyframes ctaPulse { 0%,100% { box-shadow: 0 4px 14px rgba(255,153,0,.4); } 50% { box-shadow: 0 6px 26px rgba(255,153,0,.7); } }
 
@@ -961,17 +984,23 @@ body {
 .screen.dark .lb-empty { color: #8fa0b3; }
 
 /* ===== Interactive exploded-view server (homepage hero) ===== */
-/* Protect the text column, let the art bleed out of the 1200px container into
-   the wide empty gutter on the right so it doesn't crowd the copy. */
-.hero--server { grid-template-columns: minmax(340px, 1fr) auto; overflow: visible; }
-.hero-art--server { align-self: start; justify-self: end; }
+/* Text column keeps a sane width; the art lives in its own column, LEFT-aligned
+   so its left edge never crosses into the copy, and overflows to the right into
+   the wide gutter. */
+.hero--server { grid-template-columns: minmax(360px, 720px) minmax(0, 1fr); overflow: visible; }
+.hero--server .hero-text { position: relative; z-index: 4; }
+.hero-art--server { align-self: center; justify-self: start; min-width: 0; }
 .hero-art--server::before { display: none; } /* drop the orange halo circle */
 
-.hero-server {
-  position: relative; width: clamp(560px, 52vw, 1100px);
-  /* bleed toward the right gutter, but pulled further left */
-  margin-right: min(0px, calc(920px - 50vw)); margin-top: -6px;
+/* let the hero break out of the 1200px container — but only ~120px past the
+   content edge on each side, not all the way to the viewport edge */
+.screen.menu .hero--server {
+  width: 100vw; max-width: 100vw; box-sizing: border-box;
+  margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
+  padding: 40px max(24px, calc(50vw - 696px));
 }
+
+.hero-server { position: relative; width: clamp(440px, 52vw, 1040px); }
 .hero-server-img {
   width: 100%; display: block; user-select: none; opacity: .7;
   mix-blend-mode: screen; /* black background melts into the dark hero */

@@ -236,7 +236,7 @@ export class App {
     const hero = el('div', { class: `hero${serverArt ? ' hero--server' : ''}` }, [
       el('div', { class: 'hero-text' }, [
         el('span', { class: 'hero-eyebrow', text: t('hero.eyebrow') }),
-        el('h1', { class: 'hero-title', text: t('app.title') }),
+        (() => { const h = el('h1', { class: 'hero-title' }); this.typeTitle(h, t('app.titleHero')); return h; })(),
         el('p', { class: 'hero-tagline', text: t('hero.tagline') }),
         el('div', { class: 'hero-actions' }, [
           el('button', { class: 'btn primary lg', text: '⚡ ' + t('hero.cta'), onclick: () => this.startGame('easy') }),
@@ -778,6 +778,31 @@ export class App {
     this.root.querySelectorAll<HTMLElement>('.stat-value[data-count]').forEach((node) => {
       this.countUp(node, Number(node.dataset.count), 900);
     });
+  }
+
+  /** Type the hero title out one character at a time with a blinking caret.
+   *  Honors prefers-reduced-motion (shows it instantly). */
+  private typeTitle(node: HTMLElement, text: string): void {
+    const caret = el('span', { class: 'type-caret', text: '▋' });
+    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      node.textContent = text;
+      node.appendChild(caret);
+      return;
+    }
+    const textNode = document.createTextNode('');
+    node.appendChild(textNode);
+    node.appendChild(caret);
+    let i = 0;
+    const step = (): void => {
+      if (!node.isConnected) return; // a newer menu render superseded this one
+      textNode.textContent = text.slice(0, i);
+      if (i <= text.length) {
+        i += 1;
+        window.setTimeout(step, 62);
+      }
+    };
+    window.setTimeout(step, 220); // small lead-in
   }
 
   private celebrate(): void {
