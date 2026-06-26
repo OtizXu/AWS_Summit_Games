@@ -243,7 +243,9 @@ function buildHard(id: string, fault: HardFault, text: Text): ScenarioDef {
     panels: [{ id: 'p-board', titleKey: 'panel.core', bg: 'mb', slotIds: slots.map((s) => s.id) }],
     slots,
     parts: [...parts, ...spares],
-    // No hints: ISO mode reveals nothing about the faulty module.
+    // Glow ALL interactive zones (not the faulty one) so guests can see where to
+    // work: one big block over the CPU + DIMM banks, plus pStore and the riser.
+    hints: [{ x: 11, y: 52.5, w: 78, h: 42 }, 'pstore', 'riser'],
   };
 }
 

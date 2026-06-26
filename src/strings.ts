@@ -176,6 +176,9 @@ registerStrings({
   // ---- On-screen monitor visual ----
   'fx.noSignal': { zh: '無訊號 No Signal', en: 'No Signal' },
   'fx.noInternet': { zh: '未連線到網際網路', en: 'No internet connection' },
+
+  // ---- Prize-survey QR on result popup ----
+  'qr.caption': { zh: '掃描 QR Code 填問卷,領取精美好禮 🎁', en: 'Scan the QR code to take the survey and claim a prize 🎁' },
 });
 
 registerStrings({
@@ -211,7 +214,7 @@ registerStrings({
   'hero.stat.scenarios': { zh: '故障情境', en: 'Scenarios' },
   'hero.stat.levels': { zh: '難度等級', en: 'Levels' },
   'hero.stat.timeLimit': { zh: '每局限時', en: 'Time Limit' },
-  'hero.minutes': { zh: '1–3 分', en: '1–3 min' },
+  'hero.minutes': { zh: '60 秒', en: '60 sec' },
 
   // ---- How to play ----
   'howto.title': { zh: '怎麼玩', en: 'How to Play' },

@@ -7,6 +7,7 @@ import { backgroundUrl } from './backgrounds';
 import { PECCY_URL, AWS_LOGO_URL } from './logos';
 import { icon } from './icons';
 import { startHeroCanvas } from './heroCanvas';
+import { buildHeroServer } from './heroServer';
 import { evaluateBoot, initialPlacement, requiredProgress, desktopState, type Placement } from './engine';
 
 /** Append ?calibrate to the URL to capture hotspot coordinates by clicking the art. */
@@ -41,6 +42,15 @@ const WIFI_SVG =
   '<path d="M2 6.5 A15 15 0 0 1 22 6.5"/><path d="M5.5 10 A10 10 0 0 1 18.5 10"/>' +
   '<path d="M9 13.5 A5 5 0 0 1 15 13.5"/><circle cx="12" cy="17" r="1.1" fill="#fff" stroke="none"/></svg>';
 
+/** Survey QR shown on the result popup. Drop a file at src/assets/qr.png (or
+ *  .jpg/.svg/.webp) and it appears automatically; until then a placeholder box
+ *  is shown for colleagues to slot in the prize-survey QR later. */
+const QR_IMAGE_URL: string | null = (() => {
+  const found = import.meta.glob('./assets/qr.{png,jpg,jpeg,svg,webp}', { eager: true, as: 'url' }) as Record<string, string>;
+  const urls = Object.values(found);
+  return urls.length ? urls[0] : null;
+})();
+
 /** Compact m:ss clock for the countdown ring. */
 function formatClock(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -51,7 +61,7 @@ import { addEntry, getBoard, clearBoard, downloadCsv, formatTime } from './leade
 const TIME_LIMITS: Record<Difficulty, number> = {
   easy: 60 * 1000,
   medium: 60 * 1000,
-  hard: 180 * 1000, // ISO isolation needs more room
+  hard: 60 * 1000, // everyone gets exactly 1 minute, regardless of difficulty
 };
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
 
@@ -219,7 +229,11 @@ export class App {
     clear(this.root);
 
     const totalScenarios = DIFFICULTIES.reduce((n, d) => n + SCENARIOS[d].length, 0);
-    const hero = el('div', { class: 'hero' }, [
+    const serverArt = buildHeroServer(CALIBRATE);
+    const heroArt = el('div', { class: `hero-art${serverArt ? ' hero-art--server' : ''}` }, [
+      serverArt ?? (() => { const a = icon('servers', 132); a.classList.add('hero-art-icon'); return a; })(),
+    ]);
+    const hero = el('div', { class: `hero${serverArt ? ' hero--server' : ''}` }, [
       el('div', { class: 'hero-text' }, [
         el('span', { class: 'hero-eyebrow', text: t('hero.eyebrow') }),
         el('h1', { class: 'hero-title', text: t('app.title') }),
@@ -234,7 +248,7 @@ export class App {
           this.stat(t('hero.minutes'), t('hero.stat.timeLimit')),
         ]),
       ]),
-      el('div', { class: 'hero-art' }, [(() => { const a = icon('servers', 132); a.classList.add('hero-art-icon'); return a; })()]),
+      heroArt,
     ]);
 
     const howto = el('div', { class: 'container' }, [
@@ -980,8 +994,18 @@ export class App {
     }
 
     const overlay = el('div', { class: 'overlay' }, [card]);
+    card.append(this.qrSection());
     this.root.appendChild(overlay);
     if (win) this.celebrate();
+  }
+
+  /** Prize-survey QR block shown on the result popup (placeholder until a
+   *  src/assets/qr.* file is added). */
+  private qrSection(): HTMLElement {
+    const box = QR_IMAGE_URL
+      ? el('div', { class: 'qr-box' }, [el('img', { class: 'qr-img', src: QR_IMAGE_URL, alt: 'QR' })])
+      : el('div', { class: 'qr-box placeholder' }, [el('span', { class: 'qr-ph', text: 'QR' })]);
+    return el('div', { class: 'qr-section' }, [box, el('div', { class: 'qr-caption', text: t('qr.caption') })]);
   }
 
   // ===================== LEADERBOARD =====================
