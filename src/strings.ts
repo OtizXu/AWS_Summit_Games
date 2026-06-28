@@ -22,7 +22,7 @@ registerStrings({
   'game.bootTest': { zh: '開機測試', en: 'Boot Test' },
   'game.spare': { zh: '備品區 (Spare Parts)', en: 'Spare Parts' },
   'game.broken': { zh: '故障品區 (Broken)', en: 'Broken Parts' },
-  'game.removeAll': { zh: '⤓ 一鍵移除所有模組', en: '⤓ Remove All Modules' },
+  'game.removeAll': { zh: '⤓ 移除所有模組', en: '⤓ Remove All Modules' },
   'game.machine': { zh: '主機', en: 'Machine' },
   'game.quit': { zh: '返回選單', en: 'Back to Menu' },
   'game.time': { zh: '剩餘時間', en: 'Time Left' },
@@ -315,9 +315,9 @@ registerStrings({
   'slot.lan': { zh: 'LAN', en: 'LAN' },
   'slot.wan': { zh: 'WAN', en: 'WAN' },
   'slot.riser': { zh: 'Riser', en: 'Riser' },
-  'slot.pstore': { zh: 'pStore', en: 'pStore' },
+  'slot.pstore': { zh: 'M.2 NVMe SSD', en: 'M.2 NVMe SSD' },
   'part.riser-dongle': { zh: 'Riser + Dongle', en: 'Riser + dongle' },
-  'part.pstore': { zh: 'pStore 模組', en: 'pStore module' },
+  'part.pstore': { zh: 'M.2 NVMe SSD', en: 'M.2 NVMe SSD' },
 
   // ---- expansion (riser/dongle) diagnostics ----
   'diag.faulty.expansion': { zh: '⛔ 擴充卡 (Riser/Dongle) 故障', en: '⛔ Expansion card (riser/dongle) failure' },

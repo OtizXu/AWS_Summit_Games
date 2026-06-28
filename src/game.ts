@@ -435,11 +435,12 @@ export class App {
       cell.style.top = `${slot.pos.y}%`;
       cell.style.width = `${slot.pos.w}%`;
       cell.style.height = `${slot.pos.h}%`;
-      if (slot.pos.rotate || slot.pos.scale) {
+      if (slot.pos.rotate || slot.pos.scale || slot.pos.imgW) {
         const img = cell.querySelector('.part-img') as HTMLElement | null;
         if (img) {
           if (slot.pos.rotate) img.style.setProperty('--rot', `${slot.pos.rotate}deg`);
           if (slot.pos.scale) img.style.setProperty('--scale', String(slot.pos.scale));
+          if (slot.pos.imgW) img.style.setProperty('--imgw', `${slot.pos.imgW}%`);
         }
       }
     }
@@ -731,7 +732,7 @@ export class App {
         el('div', { class: 'bin-items' }, this.partsAt('broken').map((id) => this.renderPart(id))),
       ]),
       sc.difficulty === 'hard'
-        ? el('button', { class: 'btn ghost remove-all', text: t('game.removeAll'), onclick: () => this.removeAllToBroken() })
+        ? el('button', { class: 'btn remove-all', text: t('game.removeAll'), onclick: () => this.removeAllToBroken() })
         : null,
     ]);
     return el('div', { class: 'board' }, [machine, bins]);
@@ -829,8 +830,26 @@ export class App {
     window.setTimeout(() => layer.remove(), 4600);
   }
 
+  /** Rendered size/transform of a part type as it appears installed in its slot
+   *  (used to size bin-drag tokens to match the on-board look). */
+  private slotImgDims(type: string): { w: number; h: number; transform: string } | null {
+    const sc = this.scenario;
+    const stage = this.root.querySelector('.panel-stage') as HTMLElement | null;
+    if (!sc || !stage) return null;
+    const slot = sc.slots.find((s) => s.pos && s.accepts.includes(type));
+    if (!slot?.pos) return null;
+    const sr = stage.getBoundingClientRect();
+    const cellW = (slot.pos.w / 100) * sr.width;
+    const cellH = (slot.pos.h / 100) * sr.height;
+    const w = ((slot.pos.imgW ?? 100) / 100) * cellW;
+    const scale = slot.pos.scale ?? 1;
+    const rot = slot.pos.rotate ?? 0;
+    const transform = rot || scale !== 1 ? `rotate(${rot}deg) scale(${scale})` : 'none';
+    return { w, h: cellH, transform };
+  }
+
   private attachDrag(container: HTMLElement): void {
-    let drag: { partId: string; clone: HTMLElement; dx: number; dy: number } | null = null;
+    let drag: { partId: string; clone: HTMLElement; source: HTMLElement; gx: number; gy: number; lw: number; lh: number } | null = null;
 
     const dropTargetAt = (x: number, y: number): HTMLElement | null => {
       const node = document.elementFromPoint(x, y) as HTMLElement | null;
@@ -839,8 +858,10 @@ export class App {
 
     const onMove = (e: PointerEvent): void => {
       if (!drag) return;
-      drag.clone.style.left = `${e.clientX - drag.dx}px`;
-      drag.clone.style.top = `${e.clientY - drag.dy}px`;
+      const cx = e.clientX - drag.gx;
+      const cy = e.clientY - drag.gy;
+      drag.clone.style.left = `${cx - drag.lw / 2}px`;
+      drag.clone.style.top = `${cy - drag.lh / 2}px`;
       container.querySelectorAll('.drop-hover').forEach((n) => n.classList.remove('drop-hover'));
       const dt = dropTargetAt(e.clientX, e.clientY);
       if (dt) dt.classList.add('drop-hover');
@@ -853,6 +874,7 @@ export class App {
       drag = null;
       if (!d) return;
       d.clone.remove();
+      d.source.style.visibility = ''; // restore (harmless when the board rebuilds)
       const dt = dropTargetAt(e.clientX, e.clientY);
       if (dt && dt.dataset.drop) {
         const code = dt.dataset.drop;
@@ -867,14 +889,63 @@ export class App {
       const target = (e.target as HTMLElement).closest('.part') as HTMLElement | null;
       if (!target || this.finished || !target.dataset.partId) return;
       e.preventDefault();
-      const rect = target.getBoundingClientRect();
-      const clone = target.cloneNode(true) as HTMLElement;
-      clone.classList.add('drag-clone');
-      clone.style.width = `${rect.width}px`;
+      const partId = target.dataset.partId;
+      const srcImg = target.querySelector('.part-img') as HTMLImageElement | null;
+      const part = this.scenario?.parts.find((p) => p.id === partId);
+      const board = part ? partType(part.type).boardImage : undefined;
+      const fromSlot = !!target.closest('.slot.hotspot');
+      const useSimple = this.difficulty === 'easy'; // easy keeps the original drag style
+      // Bin drags: render the token at the module's on-board (installed) size.
+      const dims = !fromSlot && srcImg && part && !useSimple ? this.slotImgDims(part.type) : null;
+
+      let clone: HTMLElement;
+      let lw: number;
+      let lh: number;
+      let cx0: number;
+      let cy0: number;
+      if (srcImg && dims) {
+        lw = dims.w;
+        lh = dims.h;
+        const cimg = document.createElement('img');
+        cimg.className = 'part-img drag-clone';
+        cimg.src = board ?? srcImg.src;
+        cimg.style.width = `${dims.w}px`;
+        cimg.style.height = `${dims.h}px`;
+        cimg.style.transform = dims.transform;
+        clone = cimg;
+        cx0 = e.clientX; // centre the freshly-picked module on the cursor
+        cy0 = e.clientY;
+      } else if (srcImg && !useSimple) {
+        // Slot drags (medium/hard): match the visible image exactly, grab preserved.
+        const cs = getComputedStyle(srcImg);
+        const r = srcImg.getBoundingClientRect();
+        lw = parseFloat(cs.width) || r.width;
+        lh = parseFloat(cs.height) || r.height;
+        cx0 = r.left + r.width / 2;
+        cy0 = r.top + r.height / 2;
+        const cimg = document.createElement('img');
+        cimg.className = 'part-img drag-clone';
+        cimg.src = board ?? srcImg.src;
+        cimg.style.width = cs.width;
+        cimg.style.height = cs.height;
+        cimg.style.transform = cs.transform === 'none' ? 'none' : cs.transform;
+        clone = cimg;
+      } else {
+        // Easy (original style) or no-image fallback: clone the node as-is.
+        const r = target.getBoundingClientRect();
+        lw = r.width;
+        lh = r.height;
+        cx0 = r.left + r.width / 2;
+        cy0 = r.top + r.height / 2;
+        clone = target.cloneNode(true) as HTMLElement;
+        clone.classList.add('drag-clone');
+        clone.style.width = `${r.width}px`;
+      }
       document.body.appendChild(clone);
-      drag = { partId: target.dataset.partId, clone, dx: e.clientX - rect.left, dy: e.clientY - rect.top };
-      clone.style.left = `${rect.left}px`;
-      clone.style.top = `${rect.top}px`;
+      if (!useSimple) target.style.visibility = 'hidden'; // lift the original out (medium/hard only)
+      clone.style.left = `${cx0 - lw / 2}px`;
+      clone.style.top = `${cy0 - lh / 2}px`;
+      drag = { partId, clone, source: target, gx: e.clientX - cx0, gy: e.clientY - cy0, lw, lh };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     });

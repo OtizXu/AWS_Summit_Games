@@ -1,6 +1,6 @@
 import type { Difficulty, PartDef, ScenarioDef, SlotDef } from '../types';
 
-type Hot = { x: number; y: number; w: number; h: number; rotate?: number; scale?: number };
+type Hot = { x: number; y: number; w: number; h: number; rotate?: number; scale?: number; imgW?: number };
 
 // ---- builders ----
 function inSlot(id: string, type: string, slotId: string, faulty = false): PartDef {
@@ -125,7 +125,7 @@ const CHASSIS = {
   riser1: { x: 53.0, y: 5.5, w: 16.8, h: 23.4, scale: 1.43 } as Hot,
   psu0: { x: 76.3, y: 0.2, w: 19.9, h: 45.2, scale: 1.1 } as Hot,
   fan0: { x: 79.9, y: 72.4, w: 14.1, h: 5.8, scale: 1.13 } as Hot,
-  dimm0: { x: 61.1, y: 35.8, w: 6.0, h: 19.5, scale: 2.43 } as Hot,
+  dimm0: { x: 62.1, y: 35.8, w: 4.0, h: 19.5, scale: 1.04 } as Hot,
   cpu0: { x: 32.8, y: 43.4, w: 13.0, h: 10.9, scale: 1.8, rotate: 90 } as Hot,
 };
 
@@ -205,12 +205,12 @@ function buildHard(id: string, fault: HardFault, text: Text): ScenarioDef {
   // hotspot so they're easy to click on a laptop. KEEP is mirror-symmetric
   // about the board centre with a natural gap over the CPU sockets.
   const KEEP = [0, 2, 4, 6, 9, 11, 13, 15];
-  const DIMM_HIT_W = 3.2; // widened clickable width (% of board)
+  const DIMM_HIT_W = 4.6; // cell width = visible DIMM width (scale 1, no overflow)
   let dn = 0;
   for (const idx of KEEP) {
     dn += 1;
     const base = dimmPos[idx];
-    const pos: Hot = { ...base, x: base.x + (base.w - DIMM_HIT_W) / 2, w: DIMM_HIT_W };
+    const pos: Hot = { ...base, x: base.x + (base.w - DIMM_HIT_W) / 2, w: DIMM_HIT_W, scale: 1.122 };
     const sid = `hd${dn}`;
     slots.push(slot(sid, ['dimm-ecc'], true, 'slot.dimm', pos));
     parts.push(inSlot(`${id}-${sid}`, 'dimm-ecc', sid, 'dimm' in fault && fault.dimm === dn));

@@ -64,7 +64,7 @@ export interface SlotDef {
   group?: string;
   /** hotspot position over a panel background image, in percent (0-100).
    *  `rotate` (deg) and `scale` adjust the placed part image to fit the socket. */
-  pos?: { x: number; y: number; w: number; h: number; rotate?: number; scale?: number };
+  pos?: { x: number; y: number; w: number; h: number; rotate?: number; scale?: number; imgW?: number };
 }
 
 /** A visual grouping of slots on the machine diagram. */
