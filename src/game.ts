@@ -730,6 +730,9 @@ export class App {
         el('div', { class: 'bin-title', text: t('game.broken') }),
         el('div', { class: 'bin-items' }, this.partsAt('broken').map((id) => this.renderPart(id))),
       ]),
+      sc.difficulty === 'hard'
+        ? el('button', { class: 'btn ghost remove-all', text: t('game.removeAll'), onclick: () => this.removeAllToBroken() })
+        : null,
     ]);
     return el('div', { class: 'board' }, [machine, bins]);
   }
@@ -880,6 +883,15 @@ export class App {
   private resetBoard(): void {
     if (!this.scenario || this.finished) return;
     this.placement = initialPlacement(this.scenario);
+    this.refreshBoard();
+  }
+
+  /** Hard-mode helper: pull every installed module into the Broken bin at once. */
+  private removeAllToBroken(): void {
+    if (!this.scenario || this.finished) return;
+    for (const p of this.scenario.parts) {
+      if (this.placement.get(p.id)?.kind === 'slot') this.placement.set(p.id, { kind: 'broken' });
+    }
     this.refreshBoard();
   }
 

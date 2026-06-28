@@ -22,6 +22,7 @@ registerStrings({
   'game.bootTest': { zh: '開機測試', en: 'Boot Test' },
   'game.spare': { zh: '備品區 (Spare Parts)', en: 'Spare Parts' },
   'game.broken': { zh: '故障品區 (Broken)', en: 'Broken Parts' },
+  'game.removeAll': { zh: '⤓ 一鍵移除所有模組', en: '⤓ Remove All Modules' },
   'game.machine': { zh: '主機', en: 'Machine' },
   'game.quit': { zh: '返回選單', en: 'Back to Menu' },
   'game.time': { zh: '剩餘時間', en: 'Time Left' },

@@ -251,6 +251,7 @@ button { font-family: inherit; cursor: pointer; }
 .bin.drop-hover { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue) inset; }
 .bin-title { font-weight: 700; font-size: 13px; margin-bottom: 12px; color: var(--ink); }
 .bin-items { display: flex; flex-wrap: wrap; gap: 8px; min-height: 40px; }
+.bins .remove-all { width: 100%; justify-content: center; }
 
 /* ===== Diagnostics → Cloudscape alert list ===== */
 .diagnostics {
