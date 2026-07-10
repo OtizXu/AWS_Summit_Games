@@ -42,11 +42,9 @@ const WIFI_SVG =
   '<path d="M2 6.5 A15 15 0 0 1 22 6.5"/><path d="M5.5 10 A10 10 0 0 1 18.5 10"/>' +
   '<path d="M9 13.5 A5 5 0 0 1 15 13.5"/><circle cx="12" cy="17" r="1.1" fill="#fff" stroke="none"/></svg>';
 
-/** Survey QR shown on the result popup. Drop a file at src/assets/qr.png (or
- *  .jpg/.svg/.webp) and it appears automatically; until then a placeholder box
- *  is shown for colleagues to slot in the prize-survey QR later. */
+/** Survey QR shown on the result popup (src/logos/qrcode.png). */
 const QR_IMAGE_URL: string | null = (() => {
-  const found = import.meta.glob('./assets/qr.{png,jpg,jpeg,svg,webp}', { eager: true, as: 'url' }) as Record<string, string>;
+  const found = import.meta.glob('./logos/qrcode.{png,jpg,jpeg,svg,webp}', { eager: true, as: 'url' }) as Record<string, string>;
   const urls = Object.values(found);
   return urls.length ? urls[0] : null;
 })();
