@@ -1079,3 +1079,19 @@ body {
 .hero-tip.show { opacity: 1; }
 .hero-tip-title { color: #8fd6ff; font-weight: 800; font-size: 14px; margin-bottom: 5px; letter-spacing: .3px; }
 .hero-tip-desc { color: #d7e3f0; font-size: 12.5px; line-height: 1.5; }
+
+/* ===== Auto-fit for shorter displays (booth TV / 1080p) =====
+   Scales the whole UI down as the viewport gets shorter, so the homepage
+   (exploded view + difficulty cards) fits without manual browser zoom.
+   `zoom` scales layout uniformly and is supported by Chrome/Edge/Safari/FF126+. */
+@media (max-height: 1150px) { body { zoom: 0.85; } }
+@media (max-height: 1000px) { body { zoom: 0.72; } }
+@media (max-height: 880px)  { body { zoom: 0.63; } }
+@media (max-height: 740px)  { body { zoom: 0.55; } }
+
+/* ===== Result popup (win/lose): doubled size ===== */
+.result-card {
+  zoom: 2; /* scale the whole card + contents uniformly */
+  max-height: 46vh; /* 46vh at zoom 2 ≈ 92% of the viewport — never clips */
+  overflow-y: auto;
+}
