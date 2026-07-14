@@ -186,7 +186,7 @@ button { font-family: inherit; cursor: pointer; }
 .hint > div { margin-top: 6px; line-height: 1.5; }
 
 /* ===== Board ===== */
-.board { display: grid; grid-template-columns: 1fr 300px; gap: 16px; align-items: start; }
+.board { display: grid; grid-template-columns: 4fr minmax(300px, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
 .machine { display: flex; flex-direction: column; gap: 16px; }
 
@@ -428,7 +428,7 @@ button { font-family: inherit; cursor: pointer; }
 .diff-card:hover .diff-play { text-decoration: underline; }
 
 /* ===== Objective + progress ===== */
-.objective { display: grid; grid-template-columns: 1fr 300px; gap: 16px; margin-bottom: 16px; align-items: start; }
+.objective { display: grid; grid-template-columns: 4fr minmax(300px, 1fr); gap: 16px; margin-bottom: 16px; align-items: start; }
 @media (max-width: 900px) { .objective { grid-template-columns: 1fr; } }
 .objective .symptom { margin-bottom: 0; height: 100%; }
 .progress {
