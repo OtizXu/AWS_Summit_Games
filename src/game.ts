@@ -564,11 +564,42 @@ export class App {
       if (CALIBRATE) this.attachCalibration(stage);
       const open = insets.find((i) => i.id === this.zoom);
       if (open) stage.appendChild(this.renderZoom(open));
+      if (panel.rot90 && !CALIBRATE) {
+        return el('div', { class: 'panel has-stage' }, [title, this.rotateStage(stage)]);
+      }
       return el('div', { class: 'panel has-stage' }, [title, stage]);
     }
     const grid = el('div', { class: 'slot-grid' }, panel.slotIds.map((sid) => this.renderSlot(sid)));
     if (panel.columns) grid.style.gridTemplateColumns = `repeat(${panel.columns}, minmax(0, 1fr))`;
     return el('div', { class: 'panel' }, [title, grid]);
+  }
+
+  /** Wrap a portrait stage so it renders rotated 90° clockwise (landscape).
+   *  Hotspot coordinates stay authored against the portrait art; the wrapper is
+   *  sized to the rotated bounding box and refits on resize. */
+  private rotateStage(stage: HTMLElement): HTMLElement {
+    const wrap = el('div', { class: 'stage-rot' });
+    stage.classList.add('stage--rot90');
+    wrap.appendChild(stage);
+    const img = stage.querySelector('.stage-bg') as HTMLImageElement | null;
+    const fit = (): void => {
+      if (!wrap.isConnected) return;
+      const parentW = wrap.parentElement?.clientWidth ?? 0;
+      if (!parentW) return;
+      const ratio = img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1.64;
+      const availH = Math.max(260, window.innerHeight - 380);
+      const S = Math.min(availH, parentW / ratio); // portrait stage width in px
+      stage.style.width = `${S}px`;
+      wrap.style.width = `${S * ratio}px`;
+      wrap.style.height = `${S}px`;
+    };
+    if (img && !img.complete) img.addEventListener('load', fit);
+    const ro = new ResizeObserver(() => fit());
+    requestAnimationFrame(() => {
+      if (wrap.parentElement) ro.observe(wrap.parentElement);
+      fit();
+    });
+    return wrap;
   }
 
   /** Zoom popup showing a device's detail image (e.g. rear I/O) with its hotspots. */
@@ -841,7 +872,7 @@ export class App {
     const cellH = (slot.pos.h / 100) * sr.height;
     const w = ((slot.pos.imgW ?? 100) / 100) * cellW;
     const scale = slot.pos.scale ?? 1;
-    const rot = slot.pos.rotate ?? 0;
+    const rot = (slot.pos.rotate ?? 0) + (sc.panels.some((p) => p.rot90) && !CALIBRATE ? 90 : 0);
     const transform = rot || scale !== 1 ? `rotate(${rot}deg) scale(${scale})` : 'none';
     return { w, h: cellH, transform };
   }
@@ -915,6 +946,7 @@ export class App {
         cy0 = e.clientY;
       } else if (srcImg && !useSimple) {
         // Slot drags (medium/hard): match the visible image exactly, grab preserved.
+        const rot90 = !!target.closest('.stage--rot90'); // keep the rotated-board look
         const cs = getComputedStyle(srcImg);
         const r = srcImg.getBoundingClientRect();
         lw = parseFloat(cs.width) || r.width;
@@ -926,7 +958,8 @@ export class App {
         cimg.src = board ?? srcImg.src;
         cimg.style.width = cs.width;
         cimg.style.height = cs.height;
-        cimg.style.transform = cs.transform === 'none' ? 'none' : cs.transform;
+        const own = cs.transform === 'none' ? '' : cs.transform;
+        cimg.style.transform = `${rot90 ? 'rotate(90deg) ' : ''}${own}`.trim() || 'none';
         clone = cimg;
       } else {
         // Easy (original style) or no-image fallback: clone the node as-is.

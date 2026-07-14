@@ -1095,3 +1095,37 @@ body {
   max-height: 46vh; /* 46vh at zoom 2 ≈ 92% of the viewport — never clips */
   overflow-y: auto;
 }
+
+/* ===== Rotated stage (medium: portrait chassis shown landscape) ===== */
+.stage-rot { position: relative; margin: 0 auto; }
+.stage--rot90 {
+  position: absolute; top: 0; left: 0;
+  transform: rotate(90deg) translateY(-100%);
+  transform-origin: top left;
+}
+.stage--rot90 .stage-bg { max-height: none; width: 100%; } /* always fill the sized stage */
+
+/* ===== Game screen: fill the width, fit the height (no vertical scroll) ===== */
+.screen.game { max-width: none; padding-left: clamp(24px, 2.5vw, 56px); padding-right: clamp(24px, 2.5vw, 56px); }
+.panel-stage { width: fit-content; max-width: 100%; margin: 0 auto; }
+.stage-bg { max-height: calc(100vh - 380px); width: auto; max-width: 100%; }
+.panel-stage.scene { width: min(1150px, 100%, calc((100vh - 380px) * 1.25)); }
+
+/* ===== Menu containers: break out sideways + bigger type ===== */
+.screen.menu .container { margin-inline: clamp(-120px, calc(600px - 50vw), 0px); }
+.screen.menu .container-title { font-size: 32px; }
+.screen.menu .how-title { font-size: 28px; }
+.screen.menu .how-desc { font-size: 22px; line-height: 1.5; }
+.screen.menu .diff-name { font-size: 26px; }
+.screen.menu .diff-meta dt { font-size: 17px; }
+.screen.menu .diff-meta dd { font-size: 22px; }
+.screen.menu .sev-badge { font-size: 18px; padding: 4px 12px; }
+.screen.menu .diff-play { font-size: 22px; }
+.screen.menu .hero-tagline { font-size: 26px; max-width: 720px; }
+.screen.menu .hero-eyebrow { font-size: 19px; }
+.screen.menu .stat-value { font-size: 42px; }
+.screen.menu .stat-label { font-size: 17px; }
+
+/* ===== Result popup: fill the frame, never scroll ===== */
+.result-card { zoom: 1.6; max-height: none; overflow: visible; }
+@media (max-height: 760px) { .result-card { zoom: 1.2; } }

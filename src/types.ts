@@ -77,6 +77,10 @@ export interface PanelDef {
   /** background image key (file in src/assets/backgrounds/<bg>.png|svg|...).
    *  When set, slots are overlaid as hotspots using their `pos`. */
   bg?: string;
+  /** rotate the whole stage 90° clockwise (portrait art shown landscape).
+   *  Hotspot coords stay authored against the original portrait image.
+   *  Ignored in ?calibrate mode so coordinates keep printing un-rotated. */
+  rot90?: boolean;
   /** decorative scene images (non-interactive) composed on the stage, in %. */
   props?: Array<{ image: string; x: number; y: number; w: number; h: number; rotate?: number }>;
   /** zoom-in detail views: a magnifier on the scene opens an enlarged image

@@ -156,7 +156,7 @@ function buildMedium(id: string, faultSlot: string, text: Text): ScenarioDef {
     titleKey: text.titleKey,
     symptomKey: text.symptomKey,
     hintKey: text.hintKey,
-    panels: [{ id: 'p-chassis', titleKey: 'panel.core', bg: 'chassis', slotIds: slots.map((s) => s.id) }],
+    panels: [{ id: 'p-chassis', titleKey: 'panel.core', bg: 'chassis', rot90: true, slotIds: slots.map((s) => s.id) }],
     slots,
     parts: [...parts, ...spares],
     hints: [faultSlot],
